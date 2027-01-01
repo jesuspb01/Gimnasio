@@ -177,7 +177,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:va
 <script>
 'use strict';
 /* Versión visible: sube con cada cambio. Por dentro, los datos siguen llamándose «hierro» para no perder los ya guardados. */
-const VERSION='V.4';
+const VERSION='V.5';
 /* ===== Utilidades ===== */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -999,7 +999,7 @@ A.rDel=async d=>{const r=routine(d.r);if(!await ask('¿Borrar '+r.name+'?','Se q
   for(const k in D.ov)if(k>=today()&&D.ov[k].extra)D.ov[k].extra=D.ov[k].extra.filter(x=>x.r!==r.id);save('routines','plan','ov');shClose();go('rutinas')};
 V.rutina=id=>{const r=routine(id);if(!r)return V.rutinas();const c=D.plan,rot=c&&c.type==='rot'&&c.routineId===id;let h=head('Rutina',{back:'rutinas',right:`<button class="ib" data-a="rMenu" data-r="${esc(id)}" aria-label="Opciones">${ic('dots')}</button>`})+`<main><label class="l">Nombre<input type="text" data-c="rName" data-r="${esc(id)}" value="${esc(r.name)}" maxlength="60"></label>`;
   h+=`<div><label class="l" style="margin-bottom:8px">¿Qué días entrenas? Toca para añadir</label><div class="wk">${DL.map((x,i)=>{const on=r.days.some(d=>d.wd===i);return`<button class="dy" style="${on?'background:var(--tx);color:var(--bg)':'border-color:var(--p3)'}" data-a="dTog" data-r="${esc(id)}" data-w="${i}" aria-pressed="${on}" aria-label="${DIAS[i]}">${x}</button>`}).join('')}</div></div>`;
-  h+=r.days.length?r.days.map((d,i)=>`<section class="card"><div class="fx"><button class="f" data-a="go" data-h="dia/${esc(id)}/${esc(d.id)}"><span class="mut sm">${d.wd!=null?cap(DIAS[d.wd]):'Sin día fijo'}${rot?' · sesión '+(i+1):''}</span><b class="d" style="font-size:30px;display:block;margin:3px 0">${esc(d.name)}</b><span class="mut sm">${esc(d.groups.join(', '))}${d.groups.length?' · ':''}${d.items.length} ${d.items.length===1?'ejercicio':'ejercicios'}</span></button><span class="col" style="gap:0"><button class="ib" data-a="dMov" data-r="${esc(id)}" data-i="${i}" data-d="-1" aria-label="Subir" ${i?'':'disabled style="opacity:.25"'}>${ic('up')}</button><button class="ib" data-a="dMov" data-r="${esc(id)}" data-i="${i}" data-d="1" aria-label="Bajar" ${i<r.days.length-1?'':'disabled style="opacity:.25"'}>${ic('down')}</button></span></div></section>`).join(''):`<p class="mut">Aún no hay días. Toca arriba los que entrenas.</p>`;
+  h+=r.days.length?r.days.map((d,i)=>`<section class="card"><div class="fx"><button class="f" data-a="go" data-h="dia/${esc(id)}/${esc(d.id)}"><span class="mut sm">${d.wd!=null?cap(DIAS[d.wd]):'Sin día fijo'}${rot?' · sesión '+(i+1):''}</span><b class="d" style="font-size:30px;display:block;margin:3px 0">${esc(d.name)}</b><span class="mut sm">${esc(d.groups.join(', '))}${d.groups.length?' · ':''}${d.items.length} ${d.items.length===1?'ejercicio':'ejercicios'}</span></button><span class="col" style="gap:0"><button class="ib" data-a="dMov" data-r="${esc(id)}" data-i="${i}" data-d="-1" aria-label="Subir" ${i?'':'disabled style="opacity:.25"'}>${ic('up')}</button><button class="ib" data-a="dMov" data-r="${esc(id)}" data-i="${i}" data-d="1" aria-label="Bajar" ${i<r.days.length-1?'':'disabled style="opacity:.25"'}>${ic('down')}</button></span></div><button class="lk" data-a="dDel" data-r="${esc(id)}" data-s="${esc(d.id)}" style="width:auto;padding-right:16px" aria-label="Borrar ${esc(d.name)}">Borrar día</button></section>`).join(''):`<p class="mut">Aún no hay días. Toca arriba los que entrenas.</p>`;
   if(r.days.some(d=>d.wd==null)&&!rot)h+=`<p class="mut sm">Los días «sin día fijo» no salen en el calendario. Se usan en la rotación por sesiones o al elegir otro día.</p>`;
   return h+`<button class="btn line" data-a="dNew" data-r="${esc(id)}">Añadir sesión sin día fijo</button></main>`};
 const C={};
@@ -1024,7 +1024,7 @@ const dupD=x=>{const n=clone(x);n.id=uid();n.items.forEach(i=>i.id=uid());return
 A.dDup=d=>{const r=routine(d.r),x=dayOf(d.r,d.s),n=dupD(x);n.name+=' (copia)';n.wd=null;r.days.splice(r.days.indexOf(x)+1,0,n);save('routines');shClose();toast('Copia creada: elige su día');go(`dia/${r.id}/${n.id}`)};
 A.dCopy=d=>sheet('Copiar a…',()=>`<div>${D.routines.filter(r=>r.id!==d.r).map(r=>`<button class="li" data-a="dCopyTo" data-r="${esc(d.r)}" data-s="${esc(d.s)}" data-t="${esc(r.id)}"><span class="f"><b>${esc(r.name)}</b></span>${ic('next')}</button>`).join('')}</div>`);
 A.dCopyTo=d=>{routine(d.t).days.push(dupD(dayOf(d.r,d.s)));save('routines');shClose();toast('Día copiado');go('rutina/'+d.t)};
-A.dDel=async d=>{const r=routine(d.r),x=dayOf(d.r,d.s);if(!await ask('¿Borrar '+x.name+'?','Se borran sus ejercicios de la rutina. Tu historial no cambia.','Borrar',{del:1}))return;r.days=r.days.filter(y=>y!==x);save('routines');shClose();go('rutina/'+r.id)};
+A.dDel=async d=>{const r=routine(d.r),x=dayOf(d.r,d.s);if(!await ask('¿Borrar '+x.name+'?','Se borran sus ejercicios de la rutina. Tu historial no cambia.','Borrar',{del:1}))return;r.days=r.days.filter(y=>y!==x);for(const k in D.ov)if(k>=today()&&D.ov[k].extra)D.ov[k].extra=D.ov[k].extra.filter(e=>e.d!==x.id);save('routines','ov');shClose();toast('Día borrado');go('rutina/'+r.id);render()};
 /* Editor de un ejercicio de la rutina */
 const ieL=()=>U.ie.t?S.draft.items:dayOf(U.ie.r,U.ie.s).items,curIt=()=>ieL()[U.ie.i],saveIt=()=>U.ie.t?keep('draft'):save('routines');
 A.iEd=d=>{U.ie={t:d.t,r:d.r,s:d.s,i:+d.i};sheet(getEx(curIt().ex).name,()=>{const it=curIt(),e=getEx(it.ex),last=U.ie.i>=ieL().length-1,c=e.type==='cardio',t=e.type==='time';return`<div class="g2">${stp('it.sets','Series',it.sets)}${c?stp('it.min','Minutos',it.min):stp('it.warm','Calentamiento',it.warm||0)}${c?stp('it.dist','Distancia (km)',it.dist)+'<span></span>':stp('it.min',t?'Segundos mín.':'Reps mín.',it.min)+stp('it.max',t?'Segundos máx.':'Reps máx.',it.max)}${c||t?'':stp('it.w',e.type==='bw'?'Lastre (− ayuda)':'Peso objetivo (kg)',it.w)}${stp('it.rest','Descanso (s)',restOf(it))}</div>
@@ -1336,7 +1336,9 @@ const RC=[['Empuje',5,['Cuádriceps','Pecho','Hombros','Tríceps'],[
 const mkR=(n,o)=>({...newItem(slug(n)),...o});
 const rcDay=([n,w,g,x],f=k=>k,pre='')=>({id:uid(),name:n,groups:[...g],wd:w,items:[...x.map(([e,k,lo,hi,rest,t,l])=>mkR(e,{sets:f(k),min:lo,max:hi,rest,note:pre+t,link:!!l})),mkR('Caminata inclinada en cinta',{min:20,note:'O bici o elíptica. Debes poder hablar con frases cortas'})]});
 const rcCasa=()=>({id:uid(),name:'En casa',groups:['Pecho','Cuádriceps','Gemelos','Abdomen'],wd:null,items:[['Flexiones',8,15,'Manos elevadas si hace falta'],['Zancadas hacia atrás sin peso',8,12,'Repeticiones por pierna'],['Elevación de gemelos a una pierna',12,20,'Repeticiones por pierna'],['Plancha',20,40,'']].map(([e,lo,hi,t])=>mkR(e,{sets:2,min:lo,max:hi,rest:60,note:'RIR 3. 2 o 3 vueltas'+(t?'. '+t:'')})).concat(mkR('Movilidad de tobillo, cadera y hombro',{sets:1,min:300,max:300,rest:0}))});
-const rmj=()=>({id:uid(),name:'Rutina María y Jesús',days:[...RC.map(x=>rcDay(x)),rcCasa()]});
+const rmj=()=>({id:uid(),name:'Rutina María y Jesús',days:RC.map(x=>rcDay(x))});
+/* La V.4 añadía el día «En casa»: se quita si no se ha tocado */
+function noCasa(){const r=routine(D.set.rmj);if(!r)return;const k=sig({days:[rcCasa()]}),n=r.days.filter(d=>!(d.name==='En casa'&&sig({days:[d]})===k));if(n.length<r.days.length){r.days=n;save('routines')}}
 /* La V.3 creaba cuatro rutinas «Recomposición» y una de casa: se retiran solo si nadie las ha tocado */
 const RCN='Recomposición · semanas ',RCO={'1-2':['3-4',()=>2],'3-4':['2-3',n=>n],'5-7':['1-2',n=>n],'8':['3-4',n=>Math.ceil(n/2)]};
 const sig=r=>JSON.stringify(r.days.map(d=>[d.wd,d.groups,d.items.map(i=>[i.ex,i.sets,i.warm,i.min,i.max,i.w,i.rest,i.note,!!i.link,i.dist??null])]));
@@ -1387,7 +1389,7 @@ addEventListener('hashchange',()=>{shClose();render()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();U.bip=e;if(route()[0]==='hoy'&&D.set.onb)render()});
 let hoyV;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;WL=null;if(hoyV!==today()){hoyV=today();if(D.set.onb)freeze();if(route()[0]!=='editar'&&!shFn)render()}tick();dock();wake()});
 addEventListener('storage',e=>{if(e.key==='hierro.act'){try{S.act=JSON.parse(e.newValue)}catch(x){S.act=null}render()}});
-(async()=>{await load();relabel();theme();hoyV=today();const ask1=loadOk&&!D.set.rmj&&D.set.onb&&hasPlan();if(loadOk&&!ask1)seed();if(D.set.onb)freeze();const h=route()[0];if(S.act&&(!location.hash||h==='hoy'||h==='sesion'))history.replaceState(null,'','#sesion');render();if(ask1)seedUI();setInterval(tick,250);
+(async()=>{await load();relabel();theme();hoyV=today();const ask1=loadOk&&!D.set.rmj&&D.set.onb&&hasPlan();if(loadOk&&!ask1)seed();if(loadOk)noCasa();if(D.set.onb)freeze();const h=route()[0];if(S.act&&(!location.hash||h==='hoy'||h==='sesion'))history.replaceState(null,'','#sesion');render();if(ask1)seedUI();setInterval(tick,250);
   if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e))})();
 </script>
 </body>
