@@ -1,6 +1,6 @@
 // Hierro: hace que la app funcione sin conexión.
 // Solo toca cachés propias (prefijo "hierro-"): en este mismo dominio viven otras webs.
-const CACHE = 'hierro-v1';
+const CACHE = 'hierro-v2';
 const FONTS = 'hierro-fuentes';
 const BASE = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@700;800&display=swap';
