@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hierro · Mi gimnasio</title>
+<title>Objetivo 2027</title>
 <meta name="description" content="Registro de entrenamientos de gimnasio, sin cuenta y sin conexión.">
 <meta name="theme-color" content="#0E0E0F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hierro">
+<meta name="apple-mobile-web-app-title" content="Objetivo 2027">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -173,6 +173,8 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:va
 <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
 <script>
 'use strict';
+/* Versión visible: sube con cada cambio. Por dentro, los datos siguen llamándose «hierro» para no perder los ya guardados. */
+const VERSION='V.1';
 /* ===== Utilidades ===== */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -927,7 +929,8 @@ V.hoy=()=>{const t=today(),done=wos(t),o=D.ov[t]||{},c=ctx(t),ms=missed(),dr=dra
   if(bk)h+=`<section class="card hz"><h2>Haz una copia</h2><p class="mut">${D.set.lastBackup?`Llevas ${bk} días sin guardar una copia de seguridad.`:'Aún no has guardado ninguna copia de seguridad.'} Si pierdes el móvil, pierdes el historial.</p><button class="btn" style="margin-top:12px" data-a="exp">Guardar copia ahora</button></section>`;
   if(hasPlan()||D.workouts.length)h+=`<h2 class="s">Esta semana</h2>${wkStrip(monday(t))}`;
   if(!standalone()&&!D.set.hideInst)h+=`<section class="card"><h2>Instálala en el móvil</h2><p class="mut">${instTxt()}</p><div class="g2" style="margin-top:12px">${U.bip?'<button class="btn" data-a="inst">Instalar</button>':''}<button class="btn line" data-a="hideInst">Ocultar</button></div></section>`;
-  return h+'</main>'};
+  return h+ver()+'</main>'};
+const ver=()=>`<p class="mut sm" style="text-align:center">Objetivo 2027 · ${VERSION}</p>`;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const instTxt=()=>isIOS()?'En Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». Hazlo antes de empezar: en iPhone la app instalada guarda sus datos aparte.':'En Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».';
@@ -1271,20 +1274,20 @@ V.ajustes=()=>{const s=D.set,sel=(k,o)=>`<div class="chips">${o.map(([v,t])=>`<b
   <section class="card"><h2>Copia de seguridad</h2><p class="mut" style="margin-bottom:12px">${b?'Última copia: '+rel(isoOf(b))+'.':'Todavía no has guardado ninguna copia.'} Guárdala fuera del móvil, por ejemplo en Drive, iCloud o tu correo.</p><div class="col"><button class="btn" data-a="exp">Exportar copia</button><button class="btn line" data-a="imp">Importar copia</button></div></section>
   <section class="card"><h2>Instalar en el móvil</h2><p class="mut">${standalone()?'Ya la estás usando como app instalada.':instTxt()}</p></section>
   <section class="card"><h2>Lo que una web no puede hacer</h2><p class="mut">Con la pantalla bloqueada o en otra app, el aviso del descanso puede no sonar. Al volver, el tiempo es el correcto. ${isIOS()?'En iPhone no hay vibración, y el interruptor de silencio calla el sonido.':'En iPhone, además, no hay vibración y el interruptor de silencio calla el sonido.'}</p></section>
-  <section class="card"><h2>Borrar datos</h2><p class="mut" style="margin-bottom:12px">${D.workouts.length} ${D.workouts.length===1?'entrenamiento':'entrenamientos'} y ${D.routines.length} ${D.routines.length===1?'rutina':'rutinas'} en este móvil.</p><button class="btn del" data-a="wipe">Borrar todos los datos</button></section></main>`};
+  <section class="card"><h2>Borrar datos</h2><p class="mut" style="margin-bottom:12px">${D.workouts.length} ${D.workouts.length===1?'entrenamiento':'entrenamientos'} y ${D.routines.length} ${D.routines.length===1?'rutina':'rutinas'} en este móvil.</p><button class="btn del" data-a="wipe">Borrar todos los datos</button></section>${ver()}</main>`};
 const GOAL=[['musculo','Ganar músculo'],['fuerza','Fuerza'],['grasa','Perder grasa'],['mantener','Mantenerme']];
 const theme=()=>{document.documentElement.dataset.tema=D.set.theme;$('meta[name=theme-color]').content=D.set.theme==='claro'?'#EDEDEB':'#1A1A1C'};
 /* Idioma de los nombres: solo cambia cómo se muestran */
 function relabel(){const en=D.set.lang==='en';for(const e of LIBX){e.name=en?e.en:e.es;e.alt=e.en===e.es?'':en?e.es:e.en}for(const w of[...D.workouts,S.act,S.edit])if(w)for(const i of w.items){const e=LIBM.get(i.ex);if(e&&!D.ex.custom.some(c=>c.id===i.ex))i.name=e.name}}
 A.sSet=d=>{D.set[d.k]=d.v;save('set');theme();if(d.k==='lang')relabel();render()};A.sTg=d=>{D.set[d.k]=!D.set[d.k];save('set');render()};A.test=()=>{beep();buzz([300,120,300])};
 const pack=()=>({app:'hierro',v:1,fecha:new Date().toISOString(),datos:{...D,act:S.act}});
-A.exp=async()=>{const s=JSON.stringify(pack()),n=`hierro-copia-${today()}.json`,f=new File([s],n,{type:'application/json'});let ok=false;
-  try{if(navigator.maxTouchPoints&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Hierro'});ok=true}}catch(e){if(e.name==='AbortError')return toast('Copia cancelada')}
+A.exp=async()=>{const s=JSON.stringify(pack()),n=`objetivo-2027-copia-${today()}.json`,f=new File([s],n,{type:'application/json'});let ok=false;
+  try{if(navigator.maxTouchPoints&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Objetivo 2027'});ok=true}}catch(e){if(e.name==='AbortError')return toast('Copia cancelada')}
   if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
   D.set.lastBackup=Date.now();save('set');toast('Copia creada: '+n,4000);render()};
 A.imp=()=>{const f=$('#file');f.value='';f.click()};
 /* Revisa a fondo el archivo antes de aceptarlo */
-function check(j){if(!j||j.app!=='hierro'||!j.datos)throw new Error('no es una copia de Hierro');const d=j.datos,n=fresh(),T=(x,m=200)=>String(x??'').slice(0,m),I=x=>/^[\w-]{1,80}$/.test(x)?x:uid(),DT=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&di(dn(x))===x,AR=x=>Array.isArray(x)?x:[],N=(x,y=null)=>x==null?y:num(x,y),GS=x=>AR(x).filter(g=>GR.includes(g));
+function check(j){if(!j||j.app!=='hierro'||!j.datos)throw new Error('no es una copia de Objetivo 2027');const d=j.datos,n=fresh(),T=(x,m=200)=>String(x??'').slice(0,m),I=x=>/^[\w-]{1,80}$/.test(x)?x:uid(),DT=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&di(dn(x))===x,AR=x=>Array.isArray(x)?x:[],N=(x,y=null)=>x==null?y:num(x,y),GS=x=>AR(x).filter(g=>GR.includes(g));
   for(const k in DEF)if(d.set&&typeof d.set[k]===typeof DEF[k]&&DEF[k]!==null)n.set[k]=d.set[k];n.set.rest=N(n.set.rest,120);n.set.step=N(n.set.step,2.5)||2.5;n.set.onb=true;n.set.lastBackup=N(d.set?.lastBackup);n.set.since=N(d.set?.since,Date.now());if(!GOAL.some(g=>g[0]===n.set.goal))n.set.goal='musculo';if(!['no','rir','rpe'].includes(n.set.effort))n.set.effort='no';if(n.set.lang!=='en')n.set.lang='es';if(n.set.theme!=='claro')n.set.theme='oscuro';
   n.ex.custom=AR(d.ex?.custom).filter(e=>e&&e.name&&TIPO[e.type]).map(e=>({id:I(e.id),name:T(e.name,60),en:T(e.en,60),alt:T(e.en,60),group:GR.includes(e.group)?e.group:'Cuerpo completo',mat:MAT.includes(e.mat)?e.mat:'Otro',type:e.type,custom:true}));
   for(const[k,v]of Object.entries(d.ex?.pref||{}))if(/^[\w-]{1,80}$/.test(k)&&v)n.ex.pref[k]={fav:!!v.fav,...(v.rest!=null?{rest:N(v.rest,120)}:{}),...(v.step!=null?{step:N(v.step,2.5)||2.5}:{})};
@@ -1307,7 +1310,7 @@ const TP={full:[['Cuerpo completo A',['Cuádriceps','Pecho','Espalda'],'sentadil
 up:[['Torso A',['Pecho','Espalda','Hombros'],'press-de-banca,remo-con-barra,press-de-hombros-con-mancuernas,jalon-al-pecho,curl-con-barra-z,extension-de-triceps-en-polea'],['Pierna A',['Cuádriceps','Femoral','Gemelos'],'sentadilla,peso-muerto-rumano,extension-de-cuadriceps,curl-femoral-tumbado,elevacion-de-gemelos-de-pie,plancha'],['Torso B',['Espalda','Pecho','Hombros'],'dominadas,press-inclinado-con-mancuernas,remo-en-polea-baja,elevaciones-laterales,curl-martillo,extension-de-triceps-con-cuerda'],['Pierna B',['Glúteos','Femoral','Cuádriceps'],'hip-thrust,prensa-de-piernas,curl-femoral-sentado,zancadas-con-mancuernas,elevacion-de-gemelos-sentado,encogimientos-en-polea']],
 ppl:[['Empuje',['Pecho','Hombros','Tríceps'],'press-de-banca,press-de-hombros-con-mancuernas,press-inclinado-con-mancuernas,elevaciones-laterales,extension-de-triceps-con-cuerda'],['Tirón',['Espalda','Bíceps'],'dominadas,remo-con-barra,jalon-con-agarre-estrecho,face-pull,curl-con-barra-z,curl-martillo'],['Pierna',['Cuádriceps','Femoral','Glúteos','Gemelos'],'sentadilla,peso-muerto-rumano,prensa-de-piernas,curl-femoral-tumbado,elevacion-de-gemelos-de-pie,plancha']]};
 function sample(days){const n=days.length,t=n<=3?TP.full:n===4?TP.up:TP.ppl;return{id:uid(),name:newName(),days:days.map((w,i)=>{const[a,g,x]=t[i%t.length];return{id:uid(),name:a,groups:[...g],wd:w,items:x.split(',').map((e,j)=>newItem(e,j<3?3:2))}})}}
-V.inicio=()=>{const o=U.ob=U.ob||{days:[0,1,3,4],goal:'musculo',phone:isIOS()?'ios':'android'};return`<header class="top" style="min-height:200px;align-items:flex-end;position:relative;overflow:hidden"><div style="position:absolute;right:-50px;top:-40px;width:230px">${plate('')}</div><h1 class="d" style="font-size:72px;position:relative">Hierro<small>Tu cuaderno de gimnasio</small></h1></header><main>
+V.inicio=()=>{const o=U.ob=U.ob||{days:[0,1,3,4],goal:'musculo',phone:isIOS()?'ios':'android'};return`<header class="top" style="min-height:200px;align-items:flex-end;position:relative;overflow:hidden"><div style="position:absolute;right:-50px;top:-40px;width:230px">${plate('')}</div><h1 class="d" style="font-size:72px;position:relative">Objetivo 2027<small>Tu cuaderno de gimnasio · ${VERSION}</small></h1></header><main>
   <div><label class="l" style="margin-bottom:8px">¿Qué días entrenas?</label><div class="wk">${DL.map((x,i)=>{const on=o.days.includes(i);return`<button class="dy" style="${on?'background:var(--tx);color:var(--bg)':'border-color:var(--p3)'}" data-a="obD" data-i="${i}" aria-pressed="${on}" aria-label="${DIAS[i]}">${x}</button>`}).join('')}</div></div>
   <div><label class="l" style="margin-bottom:8px">Objetivo</label><div class="chips">${GOAL.map(([k,t])=>`<button class="chip ${o.goal===k?'on':''}" data-a="obG" data-k="${k}">${t}</button>`).join('')}</div></div>
   <p class="mut sm">Todo se guarda en este móvil, sin cuenta ni servidor.${standalone()?'':' '+instTxt()}</p>

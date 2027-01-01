@@ -1,4 +1,4 @@
-# Hierro · Mi gimnasio
+# Objetivo 2027
 
 Cuaderno de entrenamientos para el móvil. Sin cuenta, sin servidor y sin conexión: los datos se guardan solo en el móvil.
 
