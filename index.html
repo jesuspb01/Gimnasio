@@ -178,7 +178,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:va
 <script>
 'use strict';
 /* Versión visible: sube con cada cambio. Por dentro, los datos siguen llamándose «hierro» para no perder los ya guardados. */
-const VERSION='V.7';
+const VERSION='V.8';
 /* ===== Utilidades ===== */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -769,7 +769,7 @@ function newItem(ex,sets){const e=getEx(ex);const o={id:uid(),ex,sets:sets||3,wa
 const plus=w=>w>0?'+'+fmt(w):w<0?'−'+fmt(-w):'';
 function itTxt(it){const e=getEx(it.ex);if(!e)return'';const a=[];
   if(e.type==='cardio'){a.push(`${it.sets>1?it.sets+' × ':''}${fmt(it.min)} min`);if(it.dist)a.push(fmt(it.dist)+' km')}
-  else{a.push(`${it.sets} × ${it.min===it.max?it.min:it.min+'–'+it.max}${e.type==='time'?' s':''}`);if(it.w!=null&&e.type!=='time')a.push(e.type==='bw'?(plus(it.w)||'sin lastre')+(it.w?' kg':''):kgT(it.ex,it.w))}
+  else{a.push(`${it.sets} × ${it.min===it.max?it.min:it.min+'–'+it.max}${e.type==='time'?' s':''}`);const w=hasW(e)?effW(it):null;if(w!=null)a.push(e.type==='bw'?(plus(w)||'sin lastre')+(w?' kg':''):kgT(it.ex,w))}
   if(it.warm)a.push(it.warm+' calent.');a.push('desc. '+mmss(restOf(it)));return a.join(' · ')}
 function setTxt(type,s,ex){if(type==='time')return mmss(s.t||0);if(type==='cardio')return fmt((s.t||0)/60,1)+' min'+(s.d?' · '+fmt(s.d)+' km':'');if(type==='bw')return (plus(s.w||0)||'PC')+' × '+(s.r||0);return fmt(ex?dW(ex,s.w||0):s.w||0)+(ex&&sideOf(ex)?'/lado':'')+' × '+(s.r||0)}
 
@@ -855,7 +855,7 @@ function mkSets(it,doc){const L=lastOf(it.ex,doc),old=L?L.it.sets.filter(s=>s.do
   const base=one('n',0,nn).w;
   for(let i=0;i<(it.warm||0);i++)o.push(one('w',i,ww,(s,l)=>{if(!l){const st=stepOf(it.ex);if(it.type==='wr'){s.w=base?uW(it.ex,r2(Math.round(dW(it.ex,base)*(i+1)/((it.warm||1)+1)/st)*st)):0;s.r=10}}}));
   for(let i=0;i<n;i++)o.push(one('n',i,nn));return o}
-function mkItem(src,doc){const e=getEx(src.ex);if(!e)return null;const it={id:uid(),ex:e.id,name:e.name,group:e.group,type:e.type,link:!!src.link,rest:src.rest??null,min:src.min||0,max:src.max||0,note:src.note||'',sets:src.sets,warm:src.warm,w:src.w,wAt:src.wAt,dist:src.dist,plan:src.sets};it.tw=src.w??null;it.sets=mkSets(it,doc);delete it.warm;delete it.w;delete it.wAt;delete it.dist;return it}
+function mkItem(src,doc){const e=getEx(src.ex);if(!e)return null;const it={id:uid(),ex:e.id,name:e.name,group:e.group,type:e.type,link:!!src.link,rest:src.rest??null,min:src.min||0,max:src.max||0,note:src.note||'',sets:src.sets,warm:src.warm,w:src.w,wAt:src.wAt,dist:src.dist,plan:src.sets};it.tw=hasW(e)?effW(src)??null:null;it.sets=mkSets(it,doc);delete it.warm;delete it.w;delete it.wAt;delete it.dist;return it}
 function mkDoc(o){return{id:uid(),date:today(),start:Date.now(),end:null,dur:0,name:'Entreno libre',groups:[],src:null,note:'',items:[],cur:0,sel:null,...o}}
 function docFrom(s,o){const d=s&&dayOf(s.r,s.d);if(!d)return mkDoc(o);const doc=mkDoc({name:d.name,groups:[...d.groups],src:{r:s.r,d:s.d,lab:s.lab||''},...o});doc.items=itemsOf(s,o&&o.date).map(i=>mkItem(i,doc)).filter(Boolean);return doc}
 function repeatDoc(w){const doc=mkDoc({name:w.name,groups:[...w.groups],src:w.src&&dayOf(w.src.r,w.src.d)?{...w.src}:null});doc.items=w.items.map(it=>{const n=clone(it);n.id=uid();n.sets=it.sets.filter(s=>s.done).map(s=>({...s,done:false,at:undefined,e:null}));return n}).filter(i=>i.sets.length);return doc}
@@ -1045,7 +1045,7 @@ A.dCopyTo=d=>{routine(d.t).days.push(dupD(dayOf(d.r,d.s)));save('routines');shCl
 A.dDel=async d=>{const r=routine(d.r),x=dayOf(d.r,d.s);if(!await ask('¿Borrar '+x.name+'?','Se borran sus ejercicios de la rutina. Tu historial no cambia.','Borrar',{del:1}))return;r.days=r.days.filter(y=>y!==x);for(const k in D.ov)if(k>=today()&&D.ov[k].extra)D.ov[k].extra=D.ov[k].extra.filter(e=>e.d!==x.id);save('routines','ov');shClose();toast('Día borrado');go('rutina/'+r.id);render()};
 /* Editor de un ejercicio de la rutina */
 const ieL=()=>U.ie.t?S.draft.items:dayOf(U.ie.r,U.ie.s).items,curIt=()=>ieL()[U.ie.i],saveIt=()=>U.ie.t?keep('draft'):save('routines');
-A.iEd=d=>{U.ie={t:d.t,r:d.r,s:d.s,i:+d.i};sheet(getEx(curIt().ex).name,()=>{const it=curIt(),e=getEx(it.ex),last=U.ie.i>=ieL().length-1,c=e.type==='cardio',t=e.type==='time';return`<div class="g2">${stp('it.sets','Series',it.sets)}${c?stp('it.min','Minutos',it.min):stp('it.warm','Calentamiento',it.warm||0)}${c?stp('it.dist','Distancia (km)',it.dist)+'<span></span>':stp('it.min',t?'Segundos mín.':'Reps mín.',it.min)+stp('it.max',t?'Segundos máx.':'Reps máx.',it.max)}${c||t?'':stp('it.w',e.type==='bw'?'Lastre (− ayuda)':wLab(it.ex),dW(it.ex,it.w))}${stp('it.rest','Descanso (s)',restOf(it))}</div>${wSel(it.ex,it.w)}
+A.iEd=d=>{U.ie={t:d.t,r:d.r,s:d.s,i:+d.i};sheet(getEx(curIt().ex).name,()=>{const it=curIt(),e=getEx(it.ex),last=U.ie.i>=ieL().length-1,c=e.type==='cardio',t=e.type==='time';return`<div class="g2">${stp('it.sets','Series',it.sets)}${c?stp('it.min','Minutos',it.min):stp('it.warm','Calentamiento',it.warm||0)}${c?stp('it.dist','Distancia (km)',it.dist)+'<span></span>':stp('it.min',t?'Segundos mín.':'Reps mín.',it.min)+stp('it.max',t?'Segundos máx.':'Reps máx.',it.max)}${c||t?'':stp('it.w',e.type==='bw'?'Lastre (− ayuda)':wLab(it.ex),dW(it.ex,effW(it)))}${stp('it.rest','Descanso (s)',restOf(it))}</div>${wSel(it.ex,effW(it))}
   ${e.alt?`<p class="mut sm" style="margin-top:-8px">${esc(e.alt)}</p>`:''}<label class="l">Notas<textarea data-c="iNote" placeholder="Ej. banco en el 3, agarre ancho">${esc(it.note)}</textarea></label>${last?'':sw('iLink','Superserie con el siguiente',it.link)}${U.ie.t?`<div class="g2"><button class="btn" data-a="hMv" data-i="${U.ie.i}" data-d="-1" ${U.ie.i?'':'disabled'}>${ic('up')} Antes</button><button class="btn" data-a="hMv" data-i="${U.ie.i}" data-d="1" ${last?'disabled':''}>${ic('down')} Después</button></div><button class="btn" data-a="hSt" data-i="${U.ie.i}">Empezar por este</button>`:''}<div class="g2"><button class="btn" data-a="iSub">Sustituir</button><button class="btn del" data-a="iDel">Quitar</button></div><button class="btn y m" data-a="shOk">Listo</button>`})};
 /* Selector Total / Por lado. Vale para el ejercicio en toda la app; el peso real no cambia al tocarlo */
 const wLab=ex=>sideOf(ex)?'Peso por lado (kg)':'Peso total (kg)';
@@ -1399,9 +1399,9 @@ A.obGo=d=>{const o=U.ob;D.set.onb=true;D.set.goal=o.goal;D.set.since=Date.now();
 /* ===== Eventos ===== */
 stGet=(g=>(k,d)=>k==='wi.rest'?restOf(item()):g(k,d))(stGet);
 stSet=(g=>(k,d,v,e)=>{if(k==='wi.rest'){item().rest=e?null:Math.min(1200,Math.max(0,Math.round(v)));kp();dock();return restOf(item())}return g(k,d,v,e)})(stSet);ST['wi.rest']=[15,0,1200];
-stGet=(g=>(k,d)=>k==='hw'?(i=>dW(i.ex,effW(i)))(hwIt(d)[0]):k==='xb'?barOf(d.x):k==='it.w'?dW(curIt().ex,curIt().w):g(k,d))(stGet);ST.xb=[2.5,0,60];ST.hw=[2.5,-300,999];
-stSet=(g=>(k,d,v,e)=>{if(k==='xb'){setBar(d.x,e?20:r2(Math.min(60,Math.max(0,v))));const i=U.ie?curIt():shFn?null:[...document.querySelectorAll('input[data-k="hw"]')].map(x=>hwIt(x.dataset)[0])[0];if(i){const w=U.ie?i.w:effW(i);if(w!=null)wTot(d.x,w)}else if(shFn)render();return barOf(d.x)}
-  if(k==='it.w'){const x=curIt().ex;if(!e)v=uW(x,v);g(k,d,v,e);wTot(x,curIt().w);return dW(x,curIt().w)}
+stGet=(g=>(k,d)=>k==='hw'?(i=>dW(i.ex,effW(i)))(hwIt(d)[0]):k==='xb'?barOf(d.x):k==='it.w'?dW(curIt().ex,effW(curIt())):g(k,d))(stGet);ST.xb=[2.5,0,60];ST.hw=[2.5,-300,999];
+stSet=(g=>(k,d,v,e)=>{if(k==='xb'){setBar(d.x,e?20:r2(Math.min(60,Math.max(0,v))));const i=U.ie?curIt():shFn?null:[...document.querySelectorAll('input[data-k="hw"]')].map(x=>hwIt(x.dataset)[0])[0];if(i){const w=effW(i);if(w!=null)wTot(d.x,w)}else if(shFn)render();return barOf(d.x)}
+  if(k==='it.w'){const x=curIt().ex;if(!e)v=uW(x,v);g(k,d,v,e);const w=effW(curIt());wTot(x,w);return dW(x,w)}
   if(k!=='hw')return g(k,d,v,e);const a=hwIt(d),t=Date.now();if(!a.length)return v;if(!e)v=uW(a[0].ex,v);v=e?null:r2(Math.min(999,Math.max(getEx(a[0].ex).type==='bw'?-300:0,v)));for(const i of a){i.w=v;i.wAt=t}save('routines');if(draft())keep('draft');const x=$('#hw-'+CSS.escape(d.x));if(x)x.textContent=wTxt(a[0]);wTot(a[0].ex,effW(a[0]));return dW(a[0].ex,effW(a[0]))})(stSet);
 stGet=(g=>(k,d)=>k.startsWith('pk.')?U.sel.get(d.x)[k.slice(3)]:g(k,d))(stGet);
 stSet=(g=>(k,d,v,e)=>{if(!k.startsWith('pk.'))return g(k,d,v,e);const it=U.sel.get(d.x),b=k.slice(3),q=ST[k];it[b]=Math.min(q[2],Math.max(q[1],Math.round(v)));const o=b==='min'&&it.max&&it.max<it.min?'max':b==='max'&&it.min>it.max?'min':0;if(o){it[o]=it[b];const x=document.querySelector(`#exL input[data-k="pk.${o}"][data-x="${d.x}"]`);if(x)x.value=it[o]}if(b==='sets'){$('#tsum').textContent=[...U.sel.values()].reduce((a,i)=>a+i.sets,0)}return it[b]})(stSet);ST['pk.sets']=[1,1,20];ST['pk.min']=ST['pk.max']=[1,1,600];
